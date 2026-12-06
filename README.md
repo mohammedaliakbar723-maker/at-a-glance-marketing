@@ -1,3 +1,3 @@
 # At a Glance Marketing
 
-Static agency website, V4. Render deployment uses the `site/` source files and `build_render.py` to generate the publish directory `dist/`.
+V4 static agency website. Original files are under site/. Render build: python3 build_render.py. Publish directory: dist/. Forms use FormSubmit (one-time inbox activation required).

@@ -30,6 +30,7 @@ jobs:
               s = re.sub(r'((?:href|src|action|content)=["\x27])/(?!/|at-a-glance-marketing/)', lambda m: m[1]+prefix+'/', s)
               p.write_text(s)
           PY
+          python3 scripts/check_seo.py
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

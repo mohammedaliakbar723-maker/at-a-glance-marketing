@@ -30,6 +30,20 @@ for p in sorted(out.rglob("*.html")):
         s=s.replace("</head>",f'<link rel="canonical" href="{html.escape(url,quote=True)}"><meta property="og:url" content="{html.escape(url,quote=True)}"></head>',1)
         urls.append(url)
     s=re.sub(r'(<meta property="og:image" content=")([^"]+)(")',lambda m:m[1]+html.escape(urljoin(url,m[2]),quote=True)+m[3],s)
+    def enrich_schema(match):
+        data=json.loads(match.group(1))
+        for node in data.get("@graph", [data]):
+            kind=node.get("@type")
+            if kind=="Organization":
+                node.update({"@id":base+"/#organization","url":base+"/","logo":base+"/assets/brand/logo-horizontal-red.svg"})
+            elif kind=="WebSite":
+                node.update({"@id":base+"/#website","url":base+"/","publisher":{"@id":base+"/#organization"}})
+            elif kind=="WebPage":
+                node.update({"@id":url+"#webpage","url":url,"isPartOf":{"@id":base+"/#website"}})
+            elif kind=="Service":
+                node.update({"url":url,"provider":{"@id":base+"/#organization"}})
+        return '<script type="application/ld+json">'+json.dumps(data,ensure_ascii=False).replace("</","<\\/")+'</script>'
+    s=re.sub(r'<script type="application/ld\+json">(.*?)</script>',enrich_schema,s,flags=re.S)
     p.write_text(s,encoding="utf-8")
 assert forms==5, f"Expected five inquiry forms; found {forms}"
 assert len(urls)==26, f"Expected 26 indexable pages; found {len(urls)}"
